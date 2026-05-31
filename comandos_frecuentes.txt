@@ -1,0 +1,24 @@
+# Estado del clúster
+patronictl -c /etc/patroni/patroni.yml list
+
+# Failover de emergencia
+patronictl -c /etc/patroni/patroni.yml failover pg-ha-cluster --candidate patroni-nodeX --force
+
+# Switchover planificado
+patronictl -c /etc/patroni/patroni.yml switchover pg-ha-cluster --leader nodo-origen --candidate nodo-destino --force
+
+# Reinicializar nodo con timeline divergente
+patronictl -c /etc/patroni/patroni.yml reinit pg-ha-cluster patroni-nodeX --force
+
+# Health check via HAProxy
+curl http://74.208.29.223:8008/primary
+curl http://74.208.29.225:8008/replica
+
+# Ejecutar script de prueba HA
+python3 /usr/local/bin/ha_test.py
+
+# Ver logs de auditoría
+grep -i "AUDIT" /var/log/patroni/patroni.log | tail -20
+
+# Ver estado de replicación
+psql -h 127.0.0.1 -U postgres -c "SELECT client_addr, state, sync_state, (sent_lsn - replay_lsn) AS lag FROM pg_stat_replication;"

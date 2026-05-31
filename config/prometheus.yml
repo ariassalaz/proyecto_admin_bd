@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'postgres_node1'
+    static_configs:
+      - targets: ['74.208.29.223:9187']
+        labels:
+          instance: 'patroni-node1'
+          role: 'replica'
+
+  - job_name: 'postgres_node2'
+    static_configs:
+      - targets: ['74.208.29.225:9187']
+        labels:
+          instance: 'patroni-node2'
+          role: 'leader'
+
+  - job_name: 'postgres_node3'
+    static_configs:
+      - targets: ['198.71.49.2:9187']
+        labels:
+          instance: 'patroni-node3'
+          role: 'replica'
